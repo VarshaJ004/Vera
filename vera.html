@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vera — Product Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#fbfbfc;
+  --panel:#ffffff;
+  --border:#e7e7ea;
+  --text:#1d1d1f;
+  --muted:#86868b;
+  --muted-2:#6e6e73;
+  --blue:#0071e3;
+  --blue-dim:#e8f1fd;
+  --green:#1d8a52;
+  --green-dim:#e6f4ec;
+  --amber:#b3760c;
+  --amber-dim:#fbf1de;
+  --red:#c4351f;
+  --red-dim:#fbeae8;
+  --font:'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', sans-serif;
+  --shadow-sm:0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md:0 2px 10px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.03);
+  --radius:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--font);
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+  letter-spacing:-0.011em;
+}
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important;}
+}
+a{color:inherit;}
+.wrap{max-width:1140px;margin:0 auto;padding:0 32px;}
+
+/* ===== NAV ===== */
+nav{
+  position:sticky;top:0;z-index:50;
+  background:rgba(251,251,252,0.82);
+  backdrop-filter:blur(14px) saturate(180%);
+  border-bottom:1px solid var(--border);
+}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px;}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:16.5px;letter-spacing:-0.02em;}
+.brand .dot{width:8px;height:8px;border-radius:50%;background:var(--blue);}
+.navlinks{display:flex;gap:30px;font-size:13.5px;color:var(--muted-2);font-weight:500;}
+.navlinks a{text-decoration:none;transition:color .2s;}
+.navlinks a:hover{color:var(--text);}
+.navcta{font-size:13px;font-weight:600;background:var(--text);color:#fff;padding:8px 16px;border-radius:980px;text-decoration:none;transition:opacity .2s;}
+.navcta:hover{opacity:0.82;}
+@media(max-width:760px){.navlinks{display:none;}}
+
+/* ===== HERO ===== */
+.hero{padding:96px 0 64px;}
+.eyebrow{font-size:13px;font-weight:600;color:var(--blue);letter-spacing:0.01em;margin-bottom:18px;}
+h1{font-weight:700;font-size:clamp(34px,4.8vw,56px);line-height:1.08;letter-spacing:-0.03em;max-width:760px;color:var(--text);}
+h1 .accent{color:var(--muted);}
+.hero p.sub{font-size:18px;color:var(--muted-2);max-width:560px;margin-top:20px;line-height:1.55;font-weight:400;}
+.hero-meta{display:flex;gap:36px;margin-top:38px;flex-wrap:wrap;}
+.hero-meta span{display:block;font-size:13px;color:var(--muted);}
+.hero-meta span b{display:block;font-size:22px;color:var(--text);font-weight:700;margin-bottom:2px;}
+
+/* ===== PANELS ===== */
+.panel{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow-sm);
+}
+.panel-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--border);font-size:13px;color:var(--muted-2);font-weight:600;}
+
+/* ===== SCAN PANEL ===== */
+.scan-section{padding:8px 0 84px;}
+.scan-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:22px;align-items:stretch;}
+@media(max-width:900px){.scan-grid{grid-template-columns:1fr;}}
+
+.dropzone{
+  margin:20px;
+  height:330px;
+  border:1.5px dashed #d2d2d7;
+  border-radius:12px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  cursor:pointer;
+  position:relative;
+  overflow:hidden;
+  transition:border-color .2s, background .2s;
+  background:#fcfcfd;
+}
+.dropzone:hover, .dropzone.drag{border-color:var(--blue);background:var(--blue-dim);}
+.dropzone .ico{width:48px;height:48px;border-radius:50%;background:#fff;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;margin-bottom:16px;color:var(--blue);font-size:20px;box-shadow:var(--shadow-sm);}
+.dropzone .label{font-size:15px;color:var(--text);font-weight:600;}
+.dropzone .sub{font-size:13px;color:var(--muted);margin-top:6px;}
+#fileInput{display:none;}
+
+.dropzone img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:12px;}
+.scan-progress{position:absolute;top:0;left:0;height:3px;background:var(--blue);width:0%;transition:width .25s ease;display:none;border-radius:0 3px 3px 0;}
+.scan-progress.active{display:block;}
+.scan-overlay-label{position:absolute;bottom:14px;left:14px;background:rgba(255,255,255,0.92);backdrop-filter:blur(6px);padding:6px 12px;border-radius:980px;font-size:12px;font-weight:600;color:var(--text);display:none;box-shadow:var(--shadow-sm);}
+.scan-overlay-label.active{display:block;}
+
+.sample-row{display:flex;gap:8px;padding:0 20px 20px;flex-wrap:wrap;}
+.sample-row button{
+  font-size:12.5px;font-weight:500;color:var(--muted-2);
+  background:#fff;border:1px solid var(--border);border-radius:980px;
+  padding:7px 13px;cursor:pointer;transition:all .15s;
+}
+.sample-row button:hover{color:var(--blue);border-color:var(--blue);background:var(--blue-dim);}
+
+/* step list (replaces terminal) */
+.steps{padding:20px 22px;height:330px;overflow-y:auto;}
+.steps::-webkit-scrollbar{width:5px;}
+.steps::-webkit-scrollbar-thumb{background:#e2e2e5;border-radius:3px;}
+.step-item{display:flex;align-items:center;gap:13px;padding:11px 0;border-bottom:1px solid #f2f2f4;opacity:0.35;transition:opacity .3s;}
+.step-item:last-child{border-bottom:none;}
+.step-item.done{opacity:1;}
+.step-icon{width:22px;height:22px;border-radius:50%;border:1.5px solid #d2d2d7;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .25s;}
+.step-item.done .step-icon{background:var(--green);border-color:var(--green);}
+.step-item.done .step-icon::after{content:'';width:5px;height:9px;border:solid #fff;border-width:0 1.6px 1.6px 0;transform:rotate(45deg) translate(-1px,-1px);}
+.step-text{font-size:14px;color:var(--text);font-weight:500;}
+.step-item.idle-msg{opacity:1;color:var(--muted);font-size:14px;padding:20px 0;}
+
+/* ===== RESULTS ===== */
+.results{display:none;padding:0 0 88px;}
+.results.show{display:block;}
+.results-top{display:grid;grid-template-columns:270px 1fr;gap:22px;margin-bottom:22px;}
+@media(max-width:900px){.results-top{grid-template-columns:1fr;}}
+
+.verdict-card{padding:30px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;}
+.verdict-ring{width:140px;height:140px;border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative;margin-bottom:8px;}
+.verdict-ring svg{position:absolute;inset:0;transform:rotate(-90deg);}
+.verdict-num{font-size:32px;font-weight:700;letter-spacing:-0.02em;}
+.verdict-label{font-size:12.5px;color:var(--muted);margin-top:14px;}
+.verdict-tag{font-size:12px;font-weight:600;padding:6px 14px;border-radius:980px;margin-top:10px;}
+.tag-real{color:var(--green);background:var(--green-dim);}
+.tag-watch{color:var(--amber);background:var(--amber-dim);}
+.tag-fake{color:var(--red);background:var(--red-dim);}
+
+.attr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+@media(max-width:640px){.attr-grid{grid-template-columns:repeat(2,1fr);}}
+.attr-cell{background:var(--panel);padding:18px 20px;}
+.attr-cell .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:6px;font-weight:600;}
+.attr-cell .v{font-size:15px;font-weight:600;color:var(--text);}
+
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;}
+@media(max-width:900px){.detail-grid{grid-template-columns:1fr;}}
+.subpanel{padding:22px;}
+.subpanel h3{font-size:13px;color:var(--text);font-weight:700;margin-bottom:16px;}
+.kv-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f2f2f4;font-size:13.5px;}
+.kv-row:last-child{border-bottom:none;}
+.kv-row .k{color:var(--muted);}
+.bar{width:100%;height:5px;background:#eef0f2;border-radius:3px;overflow:hidden;margin-top:7px;}
+.bar i{display:block;height:100%;background:var(--blue);border-radius:3px;}
+.check-list{display:flex;flex-direction:column;gap:12px;font-size:13.5px;}
+.check-list .row{display:flex;align-items:center;gap:11px;}
+.check-list .dotok{width:8px;height:8px;border-radius:50%;background:var(--green);flex-shrink:0;}
+.check-list .dotwarn{width:8px;height:8px;border-radius:50%;background:var(--amber);flex-shrink:0;}
+.desc-box{font-size:14.5px;line-height:1.7;color:var(--muted-2);border-left:2px solid var(--blue);padding-left:16px;}
+
+.translate-table{width:100%;border-collapse:collapse;font-size:13.5px;}
+.translate-table th{text-align:left;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;padding-bottom:10px;border-bottom:1px solid var(--border);font-weight:600;}
+.translate-table td{padding:10px 0;border-bottom:1px solid #f2f2f4;color:var(--text);}
+.translate-table tr:last-child td{border-bottom:none;}
+.lang-badge{font-size:11px;font-weight:600;color:var(--amber);background:var(--amber-dim);padding:3px 9px;border-radius:980px;}
+
+/* ===== DASHBOARD ===== */
+.dash{padding:76px 0;border-top:1px solid var(--border);}
+.section-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:32px;flex-wrap:wrap;gap:10px;}
+.section-head h2{font-size:27px;font-weight:700;letter-spacing:-0.02em;}
+.section-head .sh-sub{font-size:13px;color:var(--muted);}
+
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:22px;}
+@media(max-width:760px){.stat-row{grid-template-columns:repeat(2,1fr);}}
+.stat-cell{background:var(--panel);padding:24px 22px;}
+.stat-cell .num{font-size:30px;font-weight:700;color:var(--text);letter-spacing:-0.02em;}
+.stat-cell .lbl{font-size:12.5px;color:var(--muted);margin-top:6px;}
+
+.chart-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:22px;margin-bottom:22px;}
+@media(max-width:900px){.chart-grid{grid-template-columns:1fr;}}
+.chart-box{padding:22px;height:280px;}
+.chart-box h3{font-size:13px;color:var(--text);font-weight:700;margin-bottom:16px;}
+.chart-box .canvas-wrap{height:205px;}
+
+/* history */
+.history-panel{padding:0;}
+.history-head{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:10px;}
+.history-head h3{font-size:13px;color:var(--text);font-weight:700;}
+.search-box{background:#f5f5f7;border:1px solid var(--border);border-radius:980px;padding:8px 14px;font-size:13px;color:var(--text);width:220px;}
+.search-box::placeholder{color:var(--muted);}
+.hist-table{width:100%;border-collapse:collapse;font-size:13.5px;}
+.hist-table th{text-align:left;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;padding:11px 22px;border-bottom:1px solid var(--border);font-weight:600;}
+.hist-table td{padding:13px 22px;border-bottom:1px solid #f2f2f4;color:var(--muted-2);}
+.hist-table tr:last-child td{border-bottom:none;}
+.hist-table tr:hover td{background:#fafafb;}
+.pill{font-size:11px;font-weight:600;padding:4px 10px;border-radius:980px;}
+.pill-real{color:var(--green);background:var(--green-dim);}
+.pill-watch{color:var(--amber);background:var(--amber-dim);}
+.pill-fake{color:var(--red);background:var(--red-dim);}
+.empty-row td{text-align:center;color:var(--muted);padding:34px;font-size:13.5px;}
+
+/* ===== PIPELINE STRIP ===== */
+.pipeline-strip{padding:64px 0;border-top:1px solid var(--border);}
+.pstrip-list{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;}
+@media(max-width:900px){.pstrip-list{grid-template-columns:repeat(3,1fr);}}
+@media(max-width:520px){.pstrip-list{grid-template-columns:repeat(2,1fr);}}
+.pstrip-item{border:1px solid var(--border);border-radius:14px;padding:18px 16px;background:var(--panel);box-shadow:var(--shadow-sm);}
+.pstrip-item .n{font-size:11px;color:var(--blue);font-weight:700;margin-bottom:10px;}
+.pstrip-item .t{font-size:13.5px;font-weight:600;color:var(--text);}
+
+footer{border-top:1px solid var(--border);padding:32px 0;font-size:12px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="brand"><span class="dot"></span>Vera<span style="color:var(--muted);font-weight:400;font-size:13px;margin-left:5px;">Product Intelligence</span></div>
+    <div class="navlinks">
+      <a href="#scan">Scan</a>
+      <a href="#pipeline">Pipeline</a>
+      <a href="#dashboard">Dashboard</a>
+    </div>
+    <a class="navcta" href="#scan">Run a scan</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Demo build · simulated inference</div>
+    <h1>Point a camera at a product.<br><span class="accent">Know in seconds if it's real.</span></h1>
+    <p class="sub">Vera reads packaging in any language, cross-checks brand, batch, and barcode data, and scores counterfeit risk from a single photo. This page demonstrates the full pipeline end-to-end with simulated AI output.</p>
+    <div class="hero-meta">
+      <span><b>17</b>languages supported</span>
+      <span><b>11</b>pipeline stages</span>
+      <span><b>&lt;4s</b>avg. scan time</span>
+    </div>
+  </div>
+</header>
+
+<section class="scan-section" id="scan">
+  <div class="wrap">
+    <div class="scan-grid">
+      <div class="panel">
+        <div class="panel-head"><span>Upload</span><span style="font-weight:500;color:var(--muted);">Step 1</span></div>
+        <div class="dropzone" id="dropzone">
+          <div class="ico">↑</div>
+          <div class="label">Drop a product photo, or click to browse</div>
+          <div class="sub">JPG · PNG · WEBP — or try a sample below</div>
+          <img id="previewImg" style="display:none;">
+          <div class="scan-progress" id="scanProgress"></div>
+          <div class="scan-overlay-label" id="scanOverlay">Analyzing…</div>
+        </div>
+        <input type="file" id="fileInput" accept="image/*">
+        <div class="sample-row">
+          <button data-sample="milk">Amul Milk (Hindi)</button>
+          <button data-sample="suspect">Suspect Sneakers</button>
+          <button data-sample="medicine">Paracetamol Strip</button>
+          <button data-sample="snack">Lay's Chips (Tamil)</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><span>Pipeline progress</span><span style="font-weight:500;color:var(--muted);">Step 2</span></div>
+        <div class="steps" id="terminal">
+          <div class="step-item idle-msg">Awaiting image input — choose a photo or sample to begin.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="results" id="resultsSection">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Scan result</h2>
+      <span class="sh-sub" id="scanIdLabel">Scan #—</span>
+    </div>
+
+    <div class="results-top">
+      <div class="panel verdict-card">
+        <div class="verdict-ring">
+          <svg width="140" height="140" viewBox="0 0 140 140">
+            <circle cx="70" cy="70" r="60" fill="none" stroke="#eef0f2" stroke-width="8"/>
+            <circle id="verdictArc" cx="70" cy="70" r="60" fill="none" stroke="var(--blue)" stroke-width="8" stroke-linecap="round" stroke-dasharray="377" stroke-dashoffset="377"/>
+          </svg>
+          <div>
+            <div class="verdict-num" id="verdictNum">—</div>
+          </div>
+        </div>
+        <div class="verdict-label">Authenticity confidence</div>
+        <div class="verdict-tag tag-real" id="verdictTag">PENDING</div>
+      </div>
+
+      <div class="attr-grid" id="attrGrid"></div>
+    </div>
+
+    <div class="detail-grid" style="margin-bottom:22px;">
+      <div class="panel subpanel">
+        <h3>OCR → Translation</h3>
+        <table class="translate-table" id="translateTable"></table>
+      </div>
+      <div class="panel subpanel">
+        <h3>Authenticity checks</h3>
+        <div class="check-list" id="checkList"></div>
+      </div>
+    </div>
+
+    <div class="detail-grid">
+      <div class="panel subpanel">
+        <h3>Confidence breakdown</h3>
+        <div id="confBars"></div>
+      </div>
+      <div class="panel subpanel">
+        <h3>Generated description</h3>
+        <p class="desc-box" id="descBox">—</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="pipeline-strip" id="pipeline">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>What runs behind each scan</h2>
+      <span class="sh-sub">11 stages · sequential</span>
+    </div>
+    <div class="pstrip-list">
+      <div class="pstrip-item"><div class="n">01</div><div class="t">Image enhancement</div></div>
+      <div class="pstrip-item"><div class="n">02</div><div class="t">Object detection</div></div>
+      <div class="pstrip-item"><div class="n">03</div><div class="t">OCR extraction</div></div>
+      <div class="pstrip-item"><div class="n">04</div><div class="t">Language detection</div></div>
+      <div class="pstrip-item"><div class="n">05</div><div class="t">Translation</div></div>
+      <div class="pstrip-item"><div class="n">06</div><div class="t">Attribute extraction</div></div>
+      <div class="pstrip-item"><div class="n">07</div><div class="t">Brand & logo match</div></div>
+      <div class="pstrip-item"><div class="n">08</div><div class="t">Category prediction</div></div>
+      <div class="pstrip-item"><div class="n">09</div><div class="t">Counterfeit scoring</div></div>
+      <div class="pstrip-item"><div class="n">10</div><div class="t">Barcode / expiry check</div></div>
+      <div class="pstrip-item"><div class="n">11</div><div class="t">Description generation</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="dash" id="dashboard">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Dashboard</h2>
+      <span class="sh-sub" id="dashUpdated">live · updates after each scan</span>
+    </div>
+
+    <div class="stat-row" id="statRow">
+      <div class="stat-cell"><div class="num" id="statUploads">0</div><div class="lbl">Total scans</div></div>
+      <div class="stat-cell"><div class="num" id="statLangs">0</div><div class="lbl">Languages seen</div></div>
+      <div class="stat-cell"><div class="num" id="statFake">0%</div><div class="lbl">Flagged counterfeit</div></div>
+      <div class="stat-cell"><div class="num" id="statConf">—</div><div class="lbl">Avg. confidence</div></div>
+    </div>
+
+    <div class="chart-grid">
+      <div class="panel chart-box">
+        <h3>Verdicts over time</h3>
+        <div class="canvas-wrap"><canvas id="verdictChart"></canvas></div>
+      </div>
+      <div class="panel chart-box">
+        <h3>Top categories</h3>
+        <div class="canvas-wrap"><canvas id="categoryChart"></canvas></div>
+      </div>
+    </div>
+
+    <div class="panel history-panel">
+      <div class="history-head">
+        <h3>Scan history</h3>
+        <input class="search-box" id="searchBox" placeholder="Search brand, category, language…">
+      </div>
+      <table class="hist-table">
+        <thead><tr><th>Product</th><th>Brand</th><th>Category</th><th>Language</th><th>Verdict</th><th>Time</th></tr></thead>
+        <tbody id="historyBody">
+          <tr class="empty-row"><td colspan="6">No scans yet — run one above to populate history</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap" style="display:flex;justify-content:space-between;width:100%;flex-wrap:wrap;gap:10px;">
+    <span>Vera Product Intelligence — demo interface, all inference simulated</span>
+    <span>Built for evaluation purposes</span>
+  </div>
+</footer>
+
+<script>
+const SAMPLES = {
+  milk: {
+    name:"Amul Taaza Milk", brand:"Amul", category:"Food & Dairy", weight:"500 ml",
+    lang:"Hindi", origText:"अमूल ताज़ा दूध — 500 मिली, वसा 3%",
+    translated:"Amul Taaza Milk — 500ml, 3% fat", verdict:96, tag:"real",
+    mrp:"₹35", expiry:"04 Aug 2026", manufacturer:"Amul India",
+    desc:"Amul Taaza Milk is a 500ml toned dairy product with 3% fat content, pasteurized for daily consumption. A staple breakfast and cooking essential across Indian households.",
+    checks:[["Logo match",true],["Font consistency",true],["Barcode valid",true],["Expiry format valid",true],["Color profile match",true],["Manufacturer verified",true]],
+    conf:{ocr:97,translation:95,brand:98,category:94,fake:96}
+  },
+  suspect: {
+    name:"Aiir Jordan Retro", brand:"Aiir (claims Nike)", category:"Fashion & Footwear", weight:"—",
+    lang:"English", origText:"AIIR JORDAN — AUTHENTIC QUALITY",
+    translated:"AIIR JORDAN — AUTHENTIC QUALITY", verdict:18, tag:"fake",
+    mrp:"₹1,499", expiry:"N/A", manufacturer:"Unverified — no registered entity",
+    desc:"Flagged listing: packaging mimics a major athletic footwear brand with an altered logo mark and misspelled brand name. Strongly suspected counterfeit — recommend manual review before listing.",
+    checks:[["Logo match",false],["Font consistency",false],["Barcode valid",false],["Brand spelling check",false],["Color profile match",true],["Manufacturer verified",false]],
+    conf:{ocr:91,translation:99,brand:34,category:88,fake:18}
+  },
+  medicine: {
+    name:"Paracetamol 500mg", brand:"Generix Pharma", category:"Medicine", weight:"10 tablets",
+    lang:"English", origText:"PARACETAMOL IP 500mg — BATCH PX2241",
+    translated:"Paracetamol IP 500mg — Batch PX2241", verdict:88, tag:"watch",
+    mrp:"₹12", expiry:"11 Mar 2027", manufacturer:"Generix Pharma Ltd.",
+    desc:"Paracetamol 500mg tablet strip, IP grade, batch PX2241. Batch number format is valid but could not be cross-confirmed against the manufacturer registry — recommend secondary verification for pharmaceutical listings.",
+    checks:[["Logo match",true],["Font consistency",true],["Barcode valid",true],["Batch traceable",false],["Expiry format valid",true],["Manufacturer verified",true]],
+    conf:{ocr:95,translation:97,brand:90,category:96,fake:88}
+  },
+  snack: {
+    name:"Lay's India's Magic Masala", brand:"Lay's", category:"Food & Snacks", weight:"52 g",
+    lang:"Tamil", origText:"லேய்ஸ் இந்தியாஸ் மேஜிக் மசாலா — 52 கிராம்",
+    translated:"Lay's India's Magic Masala — 52 grams", verdict:94, tag:"real",
+    mrp:"₹20", expiry:"22 Sep 2026", manufacturer:"PepsiCo India Holdings",
+    desc:"Lay's India's Magic Masala, a 52g potato chip pack seasoned with a tangy Indian spice blend. Widely distributed PepsiCo product with consistent packaging across regional print runs.",
+    checks:[["Logo match",true],["Font consistency",true],["Barcode valid",true],["Expiry format valid",true],["Color profile match",true],["Manufacturer verified",true]],
+    conf:{ocr:93,translation:90,brand:97,category:95,fake:94}
+  }
+};
+const sampleKeys = Object.keys(SAMPLES);
+let history = [];
+let scanCounter = 1000;
+
+const dropzone = document.getElementById('dropzone');
+const fileInput = document.getElementById('fileInput');
+const previewImg = document.getElementById('previewImg');
+const scanProgress = document.getElementById('scanProgress');
+const scanOverlay = document.getElementById('scanOverlay');
+const terminal = document.getElementById('terminal');
+const resultsSection = document.getElementById('resultsSection');
+
+dropzone.addEventListener('click', ()=>fileInput.click());
+dropzone.addEventListener('dragover', e=>{e.preventDefault(); dropzone.classList.add('drag');});
+dropzone.addEventListener('dragleave', ()=>dropzone.classList.remove('drag'));
+dropzone.addEventListener('drop', e=>{
+  e.preventDefault(); dropzone.classList.remove('drag');
+  if(e.dataTransfer.files[0]) handleRealFile(e.dataTransfer.files[0]);
+});
+fileInput.addEventListener('change', e=>{
+  if(e.target.files[0]) handleRealFile(e.target.files[0]);
+});
+
+document.querySelectorAll('.sample-row button').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const key = btn.dataset.sample;
+    runScan(SAMPLES[key], placeholderColor(key));
+  });
+});
+
+function placeholderColor(key){
+  const map = {milk:'#eef1ee', suspect:'#f3eaea', medicine:'#eaeef3', snack:'#f3efe2'};
+  return map[key] || '#eee';
+}
+
+function handleRealFile(file){
+  const url = URL.createObjectURL(file);
+  previewImg.src = url;
+  previewImg.style.display='block';
+  const key = sampleKeys[Math.floor(Math.random()*sampleKeys.length)];
+  runScan(SAMPLES[key]);
+}
+
+function showImagePlaceholder(color){
+  previewImg.style.display = 'block';
+  previewImg.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="330"><rect width="100%" height="100%" fill="${color}"/></svg>`
+  );
+}
+
+const PIPELINE_STAGES = [
+  "Enhancing image","Detecting product region","Extracting text (OCR)","Detecting language",
+  "Translating to English","Extracting attributes","Matching brand & logo","Predicting category",
+  "Scoring counterfeit risk","Validating barcode & expiry","Generating description"
+];
+
+function runScan(sample, placeholderColorVal){
+  if(placeholderColorVal) showImagePlaceholder(placeholderColorVal);
+  scanProgress.classList.add('active');
+  scanProgress.style.width = '0%';
+  scanOverlay.classList.add('active');
+  terminal.innerHTML = '';
+  resultsSection.classList.remove('show');
+
+  let delay = 0;
+  PIPELINE_STAGES.forEach((stage, i)=>{
+    delay += 200 + Math.random()*160;
+    const div = document.createElement('div');
+    div.className = 'step-item';
+    div.innerHTML = `<div class="step-icon"></div><div class="step-text">${stage}</div>`;
+    terminal.appendChild(div);
+    setTimeout(()=>{
+      div.classList.add('done');
+      scanProgress.style.width = Math.round((i+1)/PIPELINE_STAGES.length*100)+'%';
+      terminal.scrollTop = terminal.scrollHeight;
+      if(i===PIPELINE_STAGES.length-1){
+        setTimeout(()=>{
+          scanProgress.classList.remove('active');
+          scanOverlay.classList.remove('active');
+          try{ populateResults(sample); }catch(err){ console.error('populateResults failed', err); }
+          resultsSection.classList.add('show');
+          resultsSection.scrollIntoView({behavior:'smooth', block:'start'});
+          try{ pushHistory(sample); }catch(err){ console.error('pushHistory failed', err); }
+        }, 280);
+      }
+    }, delay);
+  });
+}
+
+function populateResults(s){
+  scanCounter++;
+  document.getElementById('scanIdLabel').textContent = 'Scan #'+scanCounter;
+
+  const num = document.getElementById('verdictNum');
+  const tag = document.getElementById('verdictTag');
+  const arc = document.getElementById('verdictArc');
+  const circumference = 377;
+  const offset = circumference - (circumference * s.verdict/100);
+  arc.style.transition = 'stroke-dashoffset 1.1s ease, stroke .3s';
+  setTimeout(()=>{ arc.style.strokeDashoffset = offset; }, 50);
+
+  let color = 'var(--green)', tagClass='tag-real', tagText='Authentic';
+  if(s.tag==='watch'){color='var(--amber)';tagClass='tag-watch';tagText='Needs review';}
+  if(s.tag==='fake'){color='var(--red)';tagClass='tag-fake';tagText='Likely counterfeit';}
+  arc.style.stroke = color;
+  num.textContent = s.verdict+'%';
+  num.style.color = color;
+  tag.className = 'verdict-tag '+tagClass;
+  tag.textContent = tagText;
+
+  const attrs = [
+    ['Product', s.name], ['Brand', s.brand], ['Category', s.category],
+    ['Weight / Size', s.weight], ['MRP', s.mrp], ['Expiry', s.expiry],
+    ['Manufacturer', s.manufacturer], ['Detected language', s.lang], ['Verdict', tagText]
+  ];
+  document.getElementById('attrGrid').innerHTML = attrs.map(([k,v])=>
+    `<div class="attr-cell"><div class="k">${k}</div><div class="v">${v}</div></div>`
+  ).join('');
+
+  document.getElementById('translateTable').innerHTML = `
+    <tr><th>Field</th><th>Original</th><th>English</th></tr>
+    <tr><td><span class="lang-badge">${s.lang}</span></td><td>${s.origText}</td><td>${s.translated}</td></tr>
+  `;
+
+  document.getElementById('checkList').innerHTML = s.checks.map(([label, ok])=>
+    `<div class="row"><span class="${ok?'dotok':'dotwarn'}"></span><span>${label} — ${ok?'passed':'flagged'}</span></div>`
+  ).join('');
+
+  const confLabels = {ocr:'OCR extraction', translation:'Translation', brand:'Brand match', category:'Category', fake:'Counterfeit score'};
+  document.getElementById('confBars').innerHTML = Object.entries(s.conf).map(([k,v])=>`
+    <div style="margin-bottom:13px;">
+      <div style="display:flex;justify-content:space-between;font-size:13px;"><span style="color:var(--muted)">${confLabels[k]}</span><span style="font-weight:600;">${v}%</span></div>
+      <div class="bar"><i style="width:${v}%;"></i></div>
+    </div>
+  `).join('');
+
+  document.getElementById('descBox').textContent = '"' + s.desc + '"';
+}
+
+function pushHistory(s){
+  history.unshift({...s, time:new Date()});
+  renderHistory();
+  renderDashboard();
+}
+
+function renderHistory(filter=''){
+  const body = document.getElementById('historyBody');
+  const f = filter.toLowerCase();
+  const rows = history.filter(h =>
+    !f || h.brand.toLowerCase().includes(f) || h.category.toLowerCase().includes(f) || h.lang.toLowerCase().includes(f) || h.name.toLowerCase().includes(f)
+  );
+  if(rows.length===0){
+    body.innerHTML = `<tr class="empty-row"><td colspan="6">${history.length===0?'No scans yet — run one above to populate history':'No matches for that search'}</td></tr>`;
+    return;
+  }
+  body.innerHTML = rows.map(h=>{
+    const pillClass = h.tag==='real'?'pill-real':h.tag==='watch'?'pill-watch':'pill-fake';
+    const pillText = h.tag==='real'?'Authentic':h.tag==='watch'?'Review':'Counterfeit';
+    return `<tr>
+      <td style="color:var(--text);font-weight:500;">${h.name}</td>
+      <td>${h.brand}</td><td>${h.category}</td><td>${h.lang}</td>
+      <td><span class="pill ${pillClass}">${pillText}</span></td>
+      <td>${h.time.toLocaleTimeString('en-US',{hour12:false})}</td>
+    </tr>`;
+  }).join('');
+}
+document.getElementById('searchBox').addEventListener('input', e=>renderHistory(e.target.value));
+
+let verdictChart, categoryChart;
+function renderDashboard(){
+  document.getElementById('statUploads').textContent = history.length;
+  const langs = new Set(history.map(h=>h.lang));
+  document.getElementById('statLangs').textContent = langs.size;
+  const fakeCount = history.filter(h=>h.tag==='fake').length;
+  document.getElementById('statFake').textContent = history.length? Math.round(fakeCount/history.length*100)+'%' : '0%';
+  const avgConf = history.length? Math.round(history.reduce((a,h)=>a+h.verdict,0)/history.length) : 0;
+  document.getElementById('statConf').textContent = history.length? avgConf+'%' : '—';
+  document.getElementById('dashUpdated').textContent = 'updated ' + new Date().toLocaleTimeString('en-US',{hour12:false});
+
+  const chrono = [...history].reverse().slice(-10);
+  if(typeof Chart === 'undefined'){
+    console.warn('Chart.js did not load — skipping charts.');
+  } else {
+   try{
+    const vCtx = document.getElementById('verdictChart');
+    const labels = chrono.map((h,i)=>'#'+(i+1));
+    const data = chrono.map(h=>h.verdict);
+    const colors = chrono.map(h=> h.tag==='real'?'#1d8a52':h.tag==='watch'?'#b3760c':'#c4351f');
+    if(verdictChart) verdictChart.destroy();
+    verdictChart = new Chart(vCtx, {
+      type:'line',
+      data:{labels, datasets:[{data, borderColor:'#0071e3', backgroundColor:'rgba(0,113,227,0.06)', fill:true, tension:0.35, pointBackgroundColor:colors, pointRadius:5, pointBorderWidth:0}]},
+      options:{
+        plugins:{legend:{display:false}},
+        scales:{
+          y:{min:0,max:100, grid:{color:'#f0f0f2'}, ticks:{color:'#86868b', font:{family:'Inter', size:10.5}}},
+          x:{grid:{display:false}, ticks:{color:'#86868b', font:{family:'Inter', size:10.5}}}
+        }
+      }
+    });
+
+    const catCounts = {};
+    history.forEach(h=>{ catCounts[h.category] = (catCounts[h.category]||0)+1; });
+    const catLabels = Object.keys(catCounts);
+    const catData = Object.values(catCounts);
+    const cCtx = document.getElementById('categoryChart');
+    if(categoryChart) categoryChart.destroy();
+    categoryChart = new Chart(cCtx, {
+      type:'doughnut',
+      data:{labels:catLabels, datasets:[{data:catData, backgroundColor:['#0071e3','#1d8a52','#b3760c','#c4351f','#8e8cd8','#48a9d4'], borderColor:'#ffffff', borderWidth:3}]},
+      options:{
+        plugins:{legend:{position:'bottom', labels:{color:'#6e6e73', font:{family:'Inter', size:10.5}, boxWidth:9, padding:14}}}
+      }
+    });
+   }catch(err){ console.error('chart creation failed', err); }
+  }
+}
+
+renderDashboard();
+</script>
+</body>
+</html>
